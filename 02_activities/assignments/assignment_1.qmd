@@ -131,8 +131,8 @@ hwe_A1_subset[, .(ID, P)]
 
 ```{r}
 # Load genotype data
-geno_A1 <- fread("./02_activities/data/gwa_qc_A1_freq.raw")
-geno_A1 = na.omit(geno_A1)
+geno_A1 <- fread("./02_activities/data/gwa_qc_A1_freq.raw") %>%
+  filter(!is.na(rs1861_C))
 
 head(geno_A1)
 ```
@@ -150,7 +150,7 @@ summary(model_A1)
 (ii) How would you interpret the beta coefficient from this regression?
 
 ```         
-A linear regression model was used to test the association between SNP rs1861 and the phenotype. The beta coefficient for rs1861_C is 0.96698, with a p value < 2.2e-16. This suggests a significant association between SNP rs1861 and the phenotype; each copy of the C allele increases the phenotype value by ~0.97 units.
+A linear regression model was used to test the association between SNP rs1861 and the phenotype. The beta coefficient for rs1861_C is 0.97382, with a p value < 2.2e-16. This suggests a significant association between SNP rs1861 and the phenotype; each copy of the C allele increases the phenotype value by ~0.97 units.
 ```
 
 (iii) Plot the scatterplot of phenotype versus the genotype of SNP rs1861. Add the regression line to the plot.
@@ -206,7 +206,7 @@ AIC(model_A1, model_A1_rec)
 ```
 
 ```         
-Based on the AIC values, the additive model fits better than the recessive-coded model. The additive model has an AIC of 10988.06, which is lower than the AIC of the recessive model (11000.02). The R2 value of the additive model (0.087) is also slightly higher than that of the recessive model (0.085), suggesting that the additive model explains more variance in the phenotype.
+Based on the AIC values, the additive model fits better than the recessive-coded model. The additive model has an AIC of 11276.91, which is lower than the AIC of the recessive model (11291.74). The R2 value of the additive model (0.089) is also slightly higher than that of the recessive model (0.086), suggesting that the additive model explains more variance in the phenotype.
 ```
 
 ### Criteria

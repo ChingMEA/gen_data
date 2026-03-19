@@ -264,7 +264,7 @@ Options in effect:
   --hardy
   --out ./02_activities/data/gwa_qc_hwe_A1_subset
 
-Start time: Sat Mar 14 13:04:39 2026
+Start time: Thu Mar 19 10:58:24 2026
 8192 MiB RAM detected; reserving 4096 MiB for main workspace.
 Using up to 8 compute threads.
 4000 samples (2000 females, 2000 males; 4000 founders) loaded from
@@ -276,7 +276,7 @@ Calculating allele frequencies... 0%0%done.
 --hardy: 0%0%25%50%75%
 --hardy: Autosomal Hardy-Weinberg report (founders only) written to
 ./02_activities/data/gwa_qc_hwe_A1_subset.hardy .
-End time: Sat Mar 14 13:04:39 2026</code></pre>
+End time: Thu Mar 19 10:58:24 2026</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -315,8 +315,8 @@ End time: Sat Mar 14 13:04:39 2026</code></pre>
 </ol>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load genotype data</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>geno_A1 <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">"./02_activities/data/gwa_qc_A1_freq.raw"</span>)</span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>geno_A1 <span class="ot">=</span> <span class="fu">na.omit</span>(geno_A1)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>geno_A1 <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">"./02_activities/data/gwa_qc_A1_freq.raw"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(rs1861_C))</span>
 <span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(geno_A1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -351,25 +351,25 @@ lm(formula = PHENOTYPE ~ rs1861_C, data = geno_A1)
 
 Residuals:
     Min      1Q  Median      3Q     Max 
--3.5389 -0.6846  0.0017  0.6971  3.3318 
+-3.5439 -0.6850  0.0021  0.6993  3.3268 
 
 Coefficients:
             Estimate Std. Error t value Pr(&gt;|t|)    
-(Intercept)  0.06109    0.09626   0.635    0.526    
-rs1861_C     0.96698    0.05016  19.279   &lt;2e-16 ***
+(Intercept)  0.05238    0.09486   0.552    0.581    
+rs1861_C     0.97382    0.04943  19.703   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-Residual standard error: 1.003 on 3860 degrees of freedom
-Multiple R-squared:  0.08783,   Adjusted R-squared:  0.08759 
-F-statistic: 371.7 on 1 and 3860 DF,  p-value: &lt; 2.2e-16</code></pre>
+Residual standard error: 1.003 on 3962 degrees of freedom
+Multiple R-squared:  0.08924,   Adjusted R-squared:  0.08901 
+F-statistic: 388.2 on 1 and 3962 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># p &lt; 2.2e-16</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ol start="2" type="i">
 <li>How would you interpret the beta coefficient from this regression?</li>
 </ol>
-<pre><code>A linear regression model was used to test the association between SNP rs1861 and the phenotype. The beta coefficient for rs1861_C is 0.96698, with a p value &lt; 2.2e-16. This suggests a significant association between SNP rs1861 and the phenotype; each copy of the C allele increases the phenotype value by ~0.97 units.</code></pre>
+<pre><code>A linear regression model was used to test the association between SNP rs1861 and the phenotype. The beta coefficient for rs1861_C is 0.97382, with a p value &lt; 2.2e-16. This suggests a significant association between SNP rs1861 and the phenotype; each copy of the C allele increases the phenotype value by ~0.97 units.</code></pre>
 <ol start="3" type="i">
 <li>Plot the scatterplot of phenotype versus the genotype of SNP rs1861. Add the regression line to the plot.</li>
 </ol>
@@ -414,18 +414,18 @@ lm(formula = PHENOTYPE ~ rs1861_C, data = geno_A1_rec)
 
 Residuals:
     Min      1Q  Median      3Q     Max 
--3.5390 -0.6955 -0.0002  0.6982  3.3317 
+-3.5437 -0.6892  0.0015  0.7016  3.3270 
 
 Coefficients:
             Estimate Std. Error t value Pr(&gt;|t|)    
-(Intercept)  0.99375    0.05005   19.86   &lt;2e-16 ***
-rs1861_C     1.00139    0.05288   18.94   &lt;2e-16 ***
+(Intercept)  0.99231    0.04945   20.07   &lt;2e-16 ***
+rs1861_C     1.00754    0.05224   19.29   &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-Residual standard error: 1.005 on 3860 degrees of freedom
-Multiple R-squared:  0.085, Adjusted R-squared:  0.08476 
-F-statistic: 358.6 on 1 and 3860 DF,  p-value: &lt; 2.2e-16</code></pre>
+Residual standard error: 1.005 on 3962 degrees of freedom
+Multiple R-squared:  0.08582,   Adjusted R-squared:  0.08559 
+F-statistic:   372 on 1 and 3962 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># p &lt; 2.2e-16</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -457,11 +457,11 @@ F-statistic: 358.6 on 1 and 3860 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(model_A1, model_A1_rec)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             df      AIC
-model_A1      3 10988.06
-model_A1_rec  3 11000.02</code></pre>
+model_A1      3 11276.91
+model_A1_rec  3 11291.74</code></pre>
 </div>
 </div>
-<pre><code>Based on the AIC values, the additive model fits better than the recessive-coded model. The additive model has an AIC of 10988.06, which is lower than the AIC of the recessive model (11000.02). The R2 value of the additive model (0.087) is also slightly higher than that of the recessive model (0.085), suggesting that the additive model explains more variance in the phenotype.</code></pre>
+<pre><code>Based on the AIC values, the additive model fits better than the recessive-coded model. The additive model has an AIC of 11276.91, which is lower than the AIC of the recessive model (11291.74). The R2 value of the additive model (0.089) is also slightly higher than that of the recessive model (0.086), suggesting that the additive model explains more variance in the phenotype.</code></pre>
 </section>
 <section id="criteria" class="level3">
 <h3 class="anchored" data-anchor-id="criteria">Criteria</h3>
