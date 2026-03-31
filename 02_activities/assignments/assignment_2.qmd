@@ -9,22 +9,50 @@ You will need **PLINK2** installed and available in your PATH. Please follow the
 
 Before you run any models, first get familiar with the dataset. You may find `data.table::fread()` in R helpful for reading `.bim` and `.fam` files.
 
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = normalizePath("../../"))
+library(data.table)
+library(qqman)
+```
+
 (i) Read the `.fam` file. How many samples does the dataset contain?
 
-```{r}
+```{bash}
 # Your code here...
+pwd
+head ./02_activities/data/gwa.A2.fam
+```
+```{r}
+fam_A2 <- read.table("./02_activities/data/gwa.A2.fam")
+nrow(fam_A2)
+```
+
+```         
+# There are 4000 samples in the dataset.
 ```
 
 (ii) Read the `.bim` file. How many SNPs does the dataset contain?
 
 ```{r}
-# Your code here...
+bim_A2 <- read.table("./02_activities/data/gwa.A2.bim")
+nrow(bim_A2)
+```
+
+```         
+# There are 306102 SNPs in the .bim file.
 ```
 
 (iii) Make a histogram (or density plot) of the phenotype. Does it look roughly Gaussian?
 
 ```{r}
-# Your code here...
+hist(fam_A2$V6,
+     main = "Phenotype distribution",
+     xlab = "Phenotype",
+     probability = TRUE)
+lines(density(fam_A2$V6), lwd = 1, col = "red3")
+```
+```         
+# The phenotype follows a roughly Gaussian distribution.
 ```
 
 #### Question 2: Quality control (QC)
@@ -33,8 +61,8 @@ Now we will perform QC using PLINK2 for the genotype files in `gwa.A2`.
 
 (i) Using PLINK2 from the command line (bash), perform basic QC with the following filters: MAF ≥ 0.05, SNP missingness (`--geno`) ≤ 0.01, individual missingness (`--mind`) ≤ 0.10, and HWE p-value ≥ 0.00005, and output the QC’ed dataset as `gwa.qc.A2`.
 
-```{bash}
-# Your code here...
+```{bash, results='hide', message=FALSE, warning=FALSE}
+plink2 --bfile ./02_activities/data/gwa.A2 --maf 0.05 --geno 0.01 --mind 0.1 --hwe 0.00005 --make-bed --out ./02_activities/data/gwa.qc.A2
 ```
 
 #### Question 3: Relatedness
@@ -43,20 +71,26 @@ In this question, you will use **PLINK2’s built-in KING-robust kinship** (`--k
 
 i)  Perform LD pruning on `gwa.qc.A2` using PLINK2 with the following parameters: `--indep-pairwise 500 50 0.05`, and then generate a new dataset containing only the pruned SNPs.
 
-```{bash}
-# Your code here...
+```{bash, results='hide', message=FALSE, warning=FALSE}
+# Identify SNPs to keep
+plink2 --bfile ./02_activities/data/gwa.qc.A2 --indep-pairwise 500 50 0.05 --out ./02_activities/data/gwa.qc.A2_pruned
+```
+
+```{bash, results='hide', message=FALSE, warning=FALSE}
+# Generate new dataset with only pruned SNPs
+plink2 --bfile ./02_activities/data/gwa.qc.A2 --extract ./02_activities/data/gwa.qc.A2_pruned.prune.in --make-bed --out ./02_activities/data/gwa.qc.A2_pruned
 ```
 
 (ii) Use PLINK2 on the LD-pruned dataset to identify a set of unrelated individuals up to (approximately) 2nd-degree relatives (use a kinship cutoff of 0.0884).
 
-```{bash}
-# Your code here...
+```{bash, results='hide', message=FALSE, warning=FALSE}
+plink2 --bfile ./02_activities/data/gwa.qc.A2_pruned --king-cutoff 0.0884 --out ./02_activities/data/gwa.A2_king
 ```
 
 (iii) Using the unrelated individual list from part (ii), create a dataset containing only unrelated individuals and name it `gwa.qc_unrelated.A2`.
 
-```{bash}
-# Your code here...
+```{bash, results='hide', message=FALSE, warning=FALSE}
+plink2 --bfile ./02_activities/data/gwa.qc.A2 --keep ./02_activities/data/gwa.A2_king.king.cutoff.in.id --make-bed --out ./02_activities/data/gwa.qc_unrelated.A2
 ```
 
 #### Question 4: principal component analysis (PCA)
@@ -65,8 +99,12 @@ i)  Perform LD pruning on `gwa.qc.A2` using PLINK2 with the following parameters
 
     (Hint: Refer to the PCA section in the GWAS Tutorial II. You should use a `*.prune.in` file to select a set of independent SNPs before performing PCA.)
 
-```{bash}
-# Your code here...
+```{bash, results='hide', message=FALSE, warning=FALSE}
+plink2 --bfile ./02_activities/data/gwa.qc_unrelated.A2 --extract ./02_activities/data/gwa.qc.A2_pruned.prune.in --make-bed --out ./02_activities/data/gwa.qc_unrelated.A2_pruned
+```
+
+```{bash, results='hide', message=FALSE, warning=FALSE}
+plink2 --bfile ./02_activities/data/gwa.qc_unrelated.A2_pruned --pca 20 --out ./02_activities/data/gwa_unrel.A2_PCA
 ```
 
 #### Question 5: GWAS analyses
@@ -81,20 +119,42 @@ Assume that:
 
 (i) Using PLINK2, run a linear regression GWAS using `gwa.qc_unrelated.A2` as the input dataset. Adjust for PCs 1–3 as covariates.
 
-```{bash}
-# Your code here...
+```{bash, results='hide', message=FALSE, warning=FALSE}
+plink2 --bfile ./02_activities/data/gwa.qc_unrelated.A2 --ci 0.95 --glm --covar ./02_activities/data/gwa_unrel.A2_PCA.eigenvec --covar-name PC1,PC2,PC3 --adjust --out ./02_activities/data/gwa.qc.A2_assoc
 ```
 
 (ii) Create a Manhattan plot of the GWAS results.
 
 ```{r}
-# Your code here...
+# Load PLINK2 glm results
+assoc_A2 <- data.table::fread("./02_activities/data/gwa.qc.A2_assoc.PHENO1.glm.linear")
+
+head(assoc_A2)
+
+# Keep only the additive test (one row per SNP)
+assoc_add_A2 <- assoc_A2[TEST == "ADD"]
+
+# qqman expects columns named CHR, BP, SNP, and P.
+# In PLINK2 output they are #CHROM, POS, ID, and P.
+setnames(assoc_add_A2, c("#CHROM","POS","ID"), c("CHR","BP","SNP"))
+
+# Manhattan plot
+manhattan(assoc_add_A2,
+          chr = "CHR",
+          bp  = "BP",
+          snp = "SNP",
+          p   = "P",
+          xlab = "",
+          ylab = "",
+          suggestiveline = FALSE,
+          cex.axis = 1.5,
+          col = c("lightblue", "lightslateblue"))
 ```
 
 (iii) Create a QQ plot of the GWAS p-values.
 
 ```{r}
-# Your code here...
+qq(assoc_add_A2$P, main = "Q-Q plot of GWAS p-values")
 ```
 
 ### Criteria
